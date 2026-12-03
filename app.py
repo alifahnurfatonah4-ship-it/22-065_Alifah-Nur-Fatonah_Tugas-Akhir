@@ -243,11 +243,11 @@ st.info(
 )
 
 tab1, tab2, tab3, tab4, tab5 = st.tabs([
-    "📊 Evaluasi Data Uji (Bab IV)",
+    "📊 Evaluasi Data Uji",
     "🔮 Prediksi Manual (Satuan)",
     "📁 Prediksi Batch (File)",
     "📑 Perbandingan 2 Skenario",
-    "🧮 Simulasi Manual (Bab III)"
+    "🧮 Simulasi Manual"
 ])
 
 with tab1:
@@ -314,7 +314,7 @@ with tab4:
     st.dataframe(pd.DataFrame([res_s1["ringkasan"], res_s2["ringkasan"]]), use_container_width=True)
 
 with tab5:
-    st.subheader("Simulasi Perhitungan Manual Random Forest (Sub-bab 3.6 – 3.7)")
+    st.subheader("Simulasi Perhitungan Manual Random Forest")
     st.write(
         "Simulasi ilustratif menggunakan **2 pohon keputusan (B = 2)** pada 5 data sampel pertama tahun 2020 "
         "dengan ambang batas atas Winsorization Skenario Data 1 sebesar **40.601,62**."
