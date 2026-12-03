@@ -11,7 +11,7 @@ from sklearn.preprocessing import MinMaxScaler
 from sklearn.metrics import mean_absolute_error, root_mean_squared_error
 
 st.set_page_config(
-    page_title="Peramalan Pengunjung Pantai Ria Kenjeran - Random Forest",
+    page_title="Peramalan Pengunjung Pantai Ria Kenjeran",
     page_icon="🌊",
     layout="wide"
 )
