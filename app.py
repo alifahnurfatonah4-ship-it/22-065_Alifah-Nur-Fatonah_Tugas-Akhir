@@ -11,7 +11,7 @@ from sklearn.preprocessing import MinMaxScaler
 from sklearn.metrics import mean_absolute_error, root_mean_squared_error
 
 st.set_page_config(
-    page_title="Peramalan Pengunjung Pantai Ria Kenjeran",
+    page_title="Peramalan Pengunjung Pantai Ria Kenjeran - Random Forest",
     page_icon="🌊",
     layout="wide"
 )
@@ -125,7 +125,7 @@ def latih_pipeline(data_input: pd.DataFrame, nama_skenario: str, rasio_latih: fl
         param_grid=param_grid,
         cv=tscv,
         scoring="neg_mean_absolute_percentage_error",
-        n_jobs=-1,
+        n_jobs=1,
     )
     grid.fit(X_train_norm, y_train_norm)
     best_model = grid.best_estimator_
@@ -212,11 +212,11 @@ pilihan_skenario = st.sidebar.selectbox(
 )
 
 with st.spinner("Melatih model Random Forest sesuai skenario..."):
-    res_s1 = latih_pipeline(df_utama, "Skenario Data 1 (2020–2025)", rasio_latih=0.8, n_splits_cv=4)
-    df_aktif = df_utama[df_utama["tahun"] >= 2023].copy()
-    res_s2 = latih_pipeline(df_aktif, "Skenario Data 2 (2023–2025)", rasio_latih=0.8, n_splits_cv=3)
-
-aktif_res = res_s1 if "2020–2025" in pilihan_skenario else res_s2
+    if "2020–2025" in pilihan_skenario:
+        aktif_res = latih_pipeline(df_utama, "Skenario Data 1 (2020–2025)", rasio_latih=0.8, n_splits_cv=4)
+    else:
+        df_aktif = df_utama[df_utama["tahun"] >= 2023].copy()
+        aktif_res = latih_pipeline(df_aktif, "Skenario Data 2 (2023–2025)", rasio_latih=0.8, n_splits_cv=3)
 r = aktif_res["ringkasan"]
 
 # Tombol download model .joblib di sidebar
@@ -266,6 +266,7 @@ with tab1:
     plt.xticks(rotation=35)
     plt.tight_layout()
     st.pyplot(fig)
+    plt.close(fig)
 
 with tab2:
     st.subheader("Prediksi Jumlah Pengunjung per Bulan")
@@ -311,7 +312,11 @@ with tab3:
 
 with tab4:
     st.subheader("Ringkasan Perbandingan Skenario Data 1 & Skenario Data 2")
-    st.dataframe(pd.DataFrame([res_s1["ringkasan"], res_s2["ringkasan"]]), use_container_width=True)
+    with st.spinner("Menghitung ringkasan kedua skenario..."):
+        s1_cmp = latih_pipeline(df_utama, "Skenario Data 1 (2020–2025)", rasio_latih=0.8, n_splits_cv=4)["ringkasan"]
+        df_aktif_cmp = df_utama[df_utama["tahun"] >= 2023].copy()
+        s2_cmp = latih_pipeline(df_aktif_cmp, "Skenario Data 2 (2023–2025)", rasio_latih=0.8, n_splits_cv=3)["ringkasan"]
+    st.dataframe(pd.DataFrame([s1_cmp, s2_cmp]), use_container_width=True)
 
 with tab5:
     st.subheader("Simulasi Perhitungan Manual Random Forest")
